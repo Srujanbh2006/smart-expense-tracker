@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import secrets
 
 from dotenv import load_dotenv
 
@@ -11,18 +12,24 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def _resolve_database_path() -> str:
+    raw = os.environ.get("DATABASE_PATH", "").strip()
+    if not raw:
+        return str((BASE_DIR / "instance" / "expense_tracker.db").resolve())
+    p = Path(raw)
+    if p.is_absolute():
+        return str(p.resolve())
+    return str((BASE_DIR / p).resolve())
+
+
 class BaseConfig:
     """Shared base configuration."""
 
     APP_NAME = "Smart Expense Tracker with DFA"
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-smart-expense-dfa-secret-key-change-in-prod")
+    SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     BASE_DIR = BASE_DIR
     INSTANCE_DIR = BASE_DIR / "instance"
-    DATABASE_PATH = str(
-        Path(os.environ.get("DATABASE_PATH", str(INSTANCE_DIR / "expense_tracker.db"))).resolve()
-        if os.path.isabs(os.environ.get("DATABASE_PATH", ""))
-        else (BASE_DIR / os.environ.get("DATABASE_PATH", "instance/expense_tracker.db")).resolve()
-    )
+    DATABASE_PATH = _resolve_database_path()
     JSON_SORT_KEYS = False
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
@@ -51,6 +58,7 @@ class ProductionConfig(BaseConfig):
     DEBUG = False
     TESTING = False
     SESSION_COOKIE_SECURE = True
+    PREFERRED_URL_SCHEME = "https"
 
 
 CONFIG_MAP = {

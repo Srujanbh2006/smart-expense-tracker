@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: smart-expense-tracker-dfa
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT run:app
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: instance/expense_tracker.db
+    # For persistent SQLite across redeploys on a paid Render plan, uncomment below
+    # and update DATABASE_PATH above to /var/data/expense_tracker.db:
+    # disk:
+    #   name: expense-sqlite-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

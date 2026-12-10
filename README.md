@@ -152,6 +152,32 @@ Latest verified test suite run: **35 passed, 0 failed** (`Ran 35 tests in 25.561
 
 ---
 
+## Deploying to Render
+
+This repository includes [render.yaml](render.yaml) and `gunicorn` in [requirements.txt](requirements.txt) for Render deployment.
+
+### Option A: Blueprint Deploy (`render.yaml`)
+1. Push the project files to a GitHub repository.
+2. On Render, click **New + -> Blueprint** and connect your GitHub repository.
+3. Render automatically configures:
+   - **Build Command**: `pip install -r requirements.txt`
+   - **Start Command**: `gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT run:app`
+   - **Health Check Path**: `/health`
+   - **Environment Variables**: `FLASK_ENV=production`, `SECRET_KEY` (auto-generated), `DATABASE_PATH=instance/expense_tracker.db`
+
+### Option B: Manual Web Service
+- **Runtime**: Python
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT run:app`
+- **Environment Variables**:
+  - `FLASK_ENV=production`
+  - `SECRET_KEY=<generate-a-long-random-string>`
+  - `DATABASE_PATH=instance/expense_tracker.db` *(or `/var/data/expense_tracker.db` if using a Render Persistent Disk)*
+
+> **Database Persistence Note**: Render's Free Web Service tier uses an ephemeral filesystem (so SQLite resets on redeploy/spin-down, and `seed_demo_data` re-populates the demo profile automatically). For persistent user data across redeploys, attach a Render Persistent Disk mounted at `/var/data` (paid Render plan) with `DATABASE_PATH=/var/data/expense_tracker.db`, or migrate to Render PostgreSQL.
+
+---
+
 ## Project Documentation
 
 Complete college submission documentation (Abstract, Architecture Diagram, Formal DFA Definitions, Transition Tables, State Diagrams, ER Diagram, Test Results, and 25 Viva Q&As) is located in the [`Documentation/`](Documentation/00_Project_Report_Index.md) directory.
